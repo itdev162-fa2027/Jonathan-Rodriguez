@@ -4,6 +4,8 @@ import ProductList from "./components/ProductList";
 import ProductDetail from "./components/ProductDetail";
 import CartButton from "./components/Cart/CartButton";
 import Cart from "./components/Cart/Cart";
+import Checkout from "./components/Checkout/Checkout";
+import OrderSuccess from "./components/Checkout/OrderSuccess";
 import "./App.css";
 
 function App() {
@@ -17,6 +19,7 @@ function App() {
       return [];
     }
   });
+
   const [showCart, setShowCart] = useState(false);
 
   // Save cart to localStorage whenever it changes
@@ -36,14 +39,12 @@ function App() {
       );
 
       if (existingItem) {
-        // Update quantity of existing item
         return prevItems.map((item) =>
           item.product.id === product.id
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       } else {
-        // Add new item
         return [...prevItems, { product, quantity }];
       }
     });
@@ -58,7 +59,7 @@ function App() {
 
   // Update quantity of item in cart
   const updateQuantity = (productId, newQuantity) => {
-    if (newQuantity < 1) return; // Don't allow quantity less than 1
+    if (newQuantity < 1) return;
 
     setCartItems((prevItems) =>
       prevItems.map((item) =>
@@ -80,6 +81,7 @@ function App() {
       const price = item.product.isOnSale
         ? item.product.salePrice
         : item.product.price;
+
       return total + price * item.quantity;
     }, 0);
   };
@@ -98,6 +100,7 @@ function App() {
               <h1>Blogbox Store</h1>
               <p>Your E-Commerce Solution</p>
             </div>
+
             <CartButton
               itemCount={getCartItemCount()}
               total={getCartTotal()}
@@ -109,9 +112,26 @@ function App() {
         <main className="app-main">
           <Routes>
             <Route path="/" element={<ProductList />} />
+
             <Route
               path="/products/:id"
               element={<ProductDetail addToCart={addToCart} />}
+            />
+
+            <Route
+              path="/checkout"
+              element={
+                <Checkout
+                  cartItems={cartItems}
+                  cartTotal={getCartTotal()}
+                  clearCart={clearCart}
+                />
+              }
+            />
+
+            <Route
+              path="/order/success"
+              element={<OrderSuccess />}
             />
           </Routes>
         </main>
